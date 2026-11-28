@@ -4,11 +4,10 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.uravgcode.modernessentials.argument.TeleportResponsePlayerArgument;
 import com.uravgcode.modernessentials.event.teleport.TeleportResponseEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
-import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -23,9 +22,8 @@ public final class TpAcceptCommand implements CommandBuilder {
             .requires(source -> source.getSender().hasPermission("essentials.tpa.accept")
                 || source.getSender().hasPermission("essentials.tpahere.accept"))
             .executes(context -> execute(context, null))
-            .then(Commands.argument("player", ArgumentTypes.player())
-                .executes(context -> execute(context, context.getArgument("player", PlayerSelectorArgumentResolver.class)
-                    .resolve(context.getSource()).getFirst())))
+            .then(Commands.argument("player", new TeleportResponsePlayerArgument())
+                .executes(context -> execute(context, context.getArgument("player", Player.class))))
             .build();
     }
 

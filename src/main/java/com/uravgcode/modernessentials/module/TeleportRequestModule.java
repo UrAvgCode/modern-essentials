@@ -16,7 +16,9 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -33,10 +35,25 @@ public final class TeleportRequestModule extends PluginModule {
         }
     }
 
-    private final ConcurrentMap<UUID, LinkedHashMap<UUID, Request>> requests = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<UUID, LinkedHashMap<UUID, Request>> requests = new ConcurrentHashMap<>();
 
     public TeleportRequestModule(JavaPlugin plugin) {
         super(plugin);
+    }
+
+    public static Set<UUID> getPendingSenders(UUID recipient) {
+        final var senders = new HashSet<UUID>();
+
+        requests.computeIfPresent(recipient, (_, pending) -> {
+            for (final var request : pending.values()) {
+                if (!request.expired()) {
+                    senders.add(request.sender());
+                }
+            }
+            return pending;
+        });
+
+        return Set.copyOf(senders);
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
