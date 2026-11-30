@@ -45,18 +45,15 @@ public final class TeleportRequestModule extends PluginModule {
         final var senders = new HashSet<UUID>();
 
         requests.computeIfPresent(recipient, (_, pending) -> {
-            for (final var request : pending.values()) {
-                if (!request.expired()) {
-                    senders.add(request.sender());
-                }
-            }
-            return pending;
+            pending.values().removeIf(Request::expired);
+            senders.addAll(pending.keySet());
+            return pending.isEmpty() ? null : pending;
         });
 
         return Set.copyOf(senders);
     }
 
-    @EventHandler(priority = EventPriority.NORMAL)
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onTeleportRequest(TeleportRequestEvent event) {
         final var player = event.getPlayer();
         final var target = event.getTarget();
@@ -93,7 +90,7 @@ public final class TeleportRequestModule extends PluginModule {
         player.sendMessage(Component.text("Teleport request sent to ").append(target.name()));
     }
 
-    @EventHandler(priority = EventPriority.NORMAL)
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onTeleportResponse(TeleportResponseEvent event) {
         final var player = event.getPlayer();
         final var target = event.getTarget();
@@ -137,7 +134,7 @@ public final class TeleportRequestModule extends PluginModule {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
         requests.remove(event.getPlayer().getUniqueId());
     }
