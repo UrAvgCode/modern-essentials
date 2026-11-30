@@ -30,9 +30,9 @@ public class OtherPlayerArgument implements CustomArgumentType<Player, PlayerSel
     public <S> Player parse(StringReader reader, S source) throws CommandSyntaxException {
         if (!(source instanceof CommandSourceStack stack)) throw new BadSourceException();
 
-        final var sender = stack.getSender();
+        final var executor = stack.getExecutor();
         final var player = getNativeType().parse(reader).resolve(stack).getFirst();
-        if (player.equals(sender)) throw INVALID_TARGET.create();
+        if (player.equals(executor)) throw INVALID_TARGET.create();
 
         return player;
     }
@@ -41,10 +41,12 @@ public class OtherPlayerArgument implements CustomArgumentType<Player, PlayerSel
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         if (!(context.getSource() instanceof CommandSourceStack stack)) return Suggestions.empty();
 
-        final var senderName = stack.getSender().getName();
+        final var executor = stack.getExecutor();
         return ArgumentTypes.player().listSuggestions(context, builder)
             .thenApply(suggestions -> {
-                suggestions.getList().removeIf(suggestion -> suggestion.getText().equalsIgnoreCase(senderName));
+                if (executor instanceof Player player) {
+                    suggestions.getList().removeIf(suggestion -> suggestion.getText().equalsIgnoreCase(player.getName()));
+                }
                 return suggestions;
             });
     }

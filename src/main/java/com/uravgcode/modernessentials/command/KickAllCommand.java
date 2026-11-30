@@ -20,11 +20,11 @@ public final class KickAllCommand implements CommandBuilder {
     }
 
     private int execute(CommandContext<CommandSourceStack> context) {
-        final var sender = context.getSource().getSender();
-        final var players = List.copyOf(sender.getServer().getOnlinePlayers());
+        final var executor = context.getSource().getExecutor();
+        final var players = List.copyOf(context.getSource().getSender().getServer().getOnlinePlayers());
 
         for (final var player : players) {
-            if (!player.equals(sender)) {
+            if (!player.equals(executor)) {
                 player.kick();
             }
         }

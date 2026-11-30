@@ -31,12 +31,9 @@ public abstract class TimeCommand implements CommandBuilder {
     private int setTime(CommandContext<CommandSourceStack> context) {
         final var plugin = ModernEssentials.instance();
         final var sender = context.getSource().getSender();
-        final var server = sender.getServer();
+        final var world = context.getSource().getLocation().getWorld();
 
-        final var executor = context.getSource().getExecutor();
-        final var world = executor != null ? executor.getWorld() : server.getRespawnWorld();
-
-        server.getGlobalRegionScheduler().execute(plugin, () -> {
+        sender.getServer().getGlobalRegionScheduler().execute(plugin, () -> {
             try {
                 world.setTime(time);
                 sender.sendMessage(Component.translatable("commands.time.set.time_marker", Component.text(world.getKey().asString()), Component.text("minecraft:" + name)));

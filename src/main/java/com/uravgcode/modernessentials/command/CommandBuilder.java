@@ -17,7 +17,7 @@ public interface CommandBuilder {
     }
 
     default @NotNull Player player(@NotNull CommandContext<CommandSourceStack> context) throws RequiresPlayerException {
-        if (context.getSource().getSender() instanceof Player player) return player;
+        if (context.getSource().getExecutor() instanceof Player player) return player;
         throw new RequiresPlayerException();
     }
 }

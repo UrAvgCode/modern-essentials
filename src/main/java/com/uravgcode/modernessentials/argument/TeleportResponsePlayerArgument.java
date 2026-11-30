@@ -30,7 +30,7 @@ public final class TeleportResponsePlayerArgument extends OtherPlayerArgument {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (!(context.getSource() instanceof CommandSourceStack stack) || !(stack.getSender() instanceof Player player)) {
+        if (!(context.getSource() instanceof CommandSourceStack stack) || !(stack.getExecutor() instanceof Player player)) {
             return Suggestions.empty();
         }
 

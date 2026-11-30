@@ -34,13 +34,10 @@ public abstract class WeatherCommand implements CommandBuilder {
     private int setWeather(CommandContext<CommandSourceStack> context) {
         final var plugin = ModernEssentials.instance();
         final var sender = context.getSource().getSender();
-        final var server = sender.getServer();
-
-        final var executor = context.getSource().getExecutor();
-        final var world = executor != null ? executor.getWorld() : server.getRespawnWorld();
+        final var world = context.getSource().getLocation().getWorld();
 
         sender.sendMessage(Component.translatable(key));
-        server.getGlobalRegionScheduler().execute(plugin, () -> {
+        sender.getServer().getGlobalRegionScheduler().execute(plugin, () -> {
             world.setStorm(storm);
             world.setThundering(thunder);
         });
