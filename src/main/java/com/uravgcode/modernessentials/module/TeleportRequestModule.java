@@ -31,7 +31,7 @@ public final class TeleportRequestModule extends PluginModule {
 
     public record Request(UUID sender, TeleportRequestEvent.Type type, long expiresAt) {
         boolean expired() {
-            return System.currentTimeMillis() > expiresAt;
+            return System.nanoTime() - expiresAt >= 0;
         }
     }
 
@@ -60,12 +60,11 @@ public final class TeleportRequestModule extends PluginModule {
         final var type = event.getType();
 
         final var uuid = player.getUniqueId();
-        final var expiresAt = System.currentTimeMillis() + LIFETIME.toMillis();
+        final var expiresAt = System.nanoTime() + LIFETIME.toNanos();
         requests.compute(target.getUniqueId(), (_, pending) -> {
             pending = pending == null ? new LinkedHashMap<>() : pending;
             pending.values().removeIf(Request::expired);
-            pending.remove(uuid);
-            pending.put(uuid, new Request(uuid, type, expiresAt));
+            pending.putLast(uuid, new Request(uuid, type, expiresAt));
             return pending;
         });
 
