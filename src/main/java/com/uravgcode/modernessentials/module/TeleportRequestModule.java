@@ -110,13 +110,10 @@ public final class TeleportRequestModule extends PluginModule {
                     return;
                 }
 
-                final var from = request.type() == TeleportRequestEvent.Type.TPA ? requester : player;
-                final var to = request.type() == TeleportRequestEvent.Type.TPA ? player : requester;
-
-                final var message = Component.translatable("commands.teleport.success.entity.single", from.name(), to.name());
-                from.teleportAsync(to.getLocation(), TeleportCause.COMMAND);
-                requester.sendMessage(message);
-                player.sendMessage(message);
+                switch (request.type()) {
+                    case TPA -> teleport(requester, player);
+                    case TPA_HERE -> teleport(player, requester);
+                }
             }
             case DENY -> {
                 final var request = take(player, target);
@@ -136,7 +133,15 @@ public final class TeleportRequestModule extends PluginModule {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        requests.remove(event.getPlayer().getUniqueId());
+        final var uuid = event.getPlayer().getUniqueId();
+        requests.remove(uuid);
+        requests.forEach((recipient, _) ->
+            requests.computeIfPresent(recipient, (_, pending) -> {
+                pending.remove(uuid);
+                pending.values().removeIf(Request::expired);
+                return pending.isEmpty() ? null : pending;
+            })
+        );
     }
 
     public @Nullable Request take(Player target, @Nullable Player sender) {
@@ -150,5 +155,23 @@ public final class TeleportRequestModule extends PluginModule {
             return pending.isEmpty() ? null : pending;
         });
         return result.get();
+    }
+
+    private void teleport(Player from, Player to) {
+        to.getScheduler().execute(plugin, () -> {
+            final var location = to.getLocation();
+            final var name = to.name();
+
+            from.getScheduler().execute(plugin, () -> {
+                final var message = Component.translatable("commands.teleport.success.entity.single", from.name(), name);
+
+                from.teleportAsync(location, TeleportCause.COMMAND)
+                    .thenAccept(success -> {
+                        final var result = success ? message : Component.text("Teleportation failed", NamedTextColor.RED);
+                        from.sendMessage(result);
+                        to.sendMessage(result);
+                    });
+            }, null, 1L);
+        }, null, 1L);
     }
 }
