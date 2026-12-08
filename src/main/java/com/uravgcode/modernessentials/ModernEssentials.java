@@ -5,20 +5,30 @@ import com.uravgcode.modernessentials.manager.ModuleManager;
 import com.uravgcode.modernessentials.update.ConfigUpdater;
 import com.uravgcode.modernessentials.update.UpdateChecker;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
+@NullMarked
 @SuppressWarnings("UnstableApiUsage")
-public final class ModernEssentials extends JavaPlugin {
-    private static ModernEssentials instance = null;
+public final class ModernEssentials extends JavaPlugin implements Listener {
+    private static @Nullable ModernEssentials instance = null;
 
-    private ConfigUpdater configUpdater = null;
-    private ModuleManager moduleManager = null;
+    private final ConfigUpdater configUpdater;
+    private final ModuleManager moduleManager;
 
-    public static @NotNull ModernEssentials instance() {
+    public static ModernEssentials instance() {
         return Objects.requireNonNull(instance, "plugin not initialized");
+    }
+
+    public ModernEssentials() {
+        configUpdater = new ConfigUpdater(this);
+        moduleManager = new ModuleManager(this);
     }
 
     @Override
@@ -41,9 +51,7 @@ public final class ModernEssentials extends JavaPlugin {
             getComponentLogger().error("Failed to initialize PacketEvents API: {}", exception.getMessage());
         }
 
-        new UpdateChecker(this).checkForUpdate();
-        configUpdater = new ConfigUpdater(this);
-        moduleManager = new ModuleManager(this);
+        getServer().getPluginManager().registerEvents(this, this);
         reload();
     }
 
@@ -54,6 +62,13 @@ public final class ModernEssentials extends JavaPlugin {
         } catch (Exception exception) {
             getComponentLogger().error("Failed to terminate PacketEvents API: {}", exception.getMessage());
         }
+    }
+
+    @EventHandler
+    public void onServerLoad(ServerLoadEvent event) {
+        if (event.getType() != ServerLoadEvent.LoadType.STARTUP) return;
+        if (!getConfig().getBoolean("updates.check", true)) return;
+        UpdateChecker.checkForUpdate(getComponentLogger());
     }
 
     public void reload() {
