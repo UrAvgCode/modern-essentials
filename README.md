@@ -81,6 +81,7 @@ placeholders
 |-------------------|---------------------------------------------------------------------------------------------|
 | `<online>`        | Current number of online players                                                            |
 | `<online_max>`    | Maximum allowed players on the server                                                       |
+| `<version>`       | Current Minecraft version                                                                   |
 | `<time:'format'>` | Current real-world time in your specified format, for example `'EEE, LLL dd yyyy HH:mm:ss'` |
 | `<player>`        | Player's username                                                                           |
 | `<displayname>`   | Player's display name (may include prefix/suffix)                                           |

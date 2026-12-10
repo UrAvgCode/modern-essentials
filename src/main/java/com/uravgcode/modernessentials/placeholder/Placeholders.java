@@ -22,6 +22,7 @@ public final class Placeholders {
     private static final TagResolver internalGlobalPlaceholders = TagResolver.resolver(
         globalPlaceholder("online", () -> Component.text(Bukkit.getOnlinePlayers().size())),
         globalPlaceholder("online_max", () -> Component.text(Bukkit.getMaxPlayers())),
+        globalPlaceholder("version", () -> Component.text(Bukkit.getMinecraftVersion())),
         TagResolver.resolver("time", (arguments, context) -> {
             final var format = arguments.popOr("format expected").value();
             return Tag.selfClosingInserting(context.deserialize(DateTimeFormatter.ofPattern(format).format(LocalDateTime.now())));
